@@ -12,19 +12,18 @@ class Hangman
 {
 private:
 	int guessCount;
-	bool gameOver;
+	bool gameWon;
 	string guessedWord;
 	string wordToGuess;
 public:
-	Hangman()
-	{
+	Hangman(){
 		guessCount = 0;
-		gameOver = true;
+		gameWon = false;
 		guessedWord = "";
 		wordToGuess = "";
 	}
-	void PrintMessage(string message, bool printTop = true, bool printBottom = true)
-	{
+
+	void PrintMessage(string message, bool printTop = true, bool printBottom = true){
 		if (printTop)
 		{
 			cout << "+------------------------------------+" << endl;
@@ -51,8 +50,8 @@ public:
 		else
 			cout << "|" << endl;
 	}
-	void DrawHangman()
-	{
+
+	void DrawHangman(){
 		if (guessCount >= 1)
 			PrintMessage("!", 0, 0);
 		else
@@ -93,8 +92,8 @@ public:
 		else
 			PrintMessage("", 0, 0);
 	}
-	void RandomWord(string path = "words.txt")
-	{
+
+	void RandomWord(string path = "words.txt"){
 		srand(time(0));
 		vector<string> v;
 		ifstream file(path);
@@ -106,8 +105,8 @@ public:
 
 		wordToGuess = v.at(rand() % v.size());
 	}
-	void PrintLetters(char from, char to)
-	{
+
+	void PrintLetters(char from, char to){
 		string S;
 		for (char i = from; i <= to; i++)
 		{
@@ -123,21 +122,20 @@ public:
 		}
 		PrintMessage(S, 0, 0);
 	}
-	void RemainingLetters()
-	{
+
+	void RemainingLetters(){
 		PrintMessage("REMAINING LETTERS");
 		PrintLetters('a', 'm');
 		PrintLetters('n', 'z');
 	}
-	void PrintWord()
-	{
+
+	void PrintWord(){
 		PrintMessage("GUESS THE WORD");
 		string S;
 		for (int i = 0; i < wordToGuess.length(); i++)
 		{
 			if (guessedWord.find(wordToGuess[i]) == string::npos)
 			{
-				gameOver = false;
 				S += "_ ";
 			}
 			else
@@ -148,53 +146,90 @@ public:
 		}
 		PrintMessage(S, 0);
 	}
-	void CountGuess(string newGuess)
-	{
+
+	void CountGuess(string newGuess){
 		for (int i = 0; i < newGuess.length(); i++)
 			if (wordToGuess.find(newGuess[i]) == string::npos)
 				guessCount++;
 	}
-	void Setup()
-	{
-		RandomWord();
-		do
-		{
-			system("cls");
-			PrintMessage("MADE BY SIDHARTH");
-			DrawHangman();
-			RemainingLetters();
-			PrintWord();
 
-			string ch;
-			cout << ">"; cin >> ch;
-			if (guessedWord.find(ch) == string::npos)
-			{
-				guessedWord += ch;
-				CountGuess(ch);
-			}
+	bool CheckWin(){
+        for (int i = 0; i < wordToGuess.length(); i++)
+        {
+            if (guessedWord.find(wordToGuess[i]) == string::npos)
+                return false;
+        }
+        return true;
+    }
 
-			if (gameOver)
-				break;
+	void Setup(){
+		char playAgain = 'y';
 
-			if (_kbhit())
-			{
-				char ch = _getch();
-				if (ch == '0')
+        while (playAgain == 'y' || playAgain == 'Y')
+        {
+            guessCount = 0;
+            gameWon = false;
+            guessedWord = "";
+            RandomWord();
+
+			do {
+				system("cls");
+				PrintMessage("MADE BY SIDHARTH");
+				DrawHangman();
+				RemainingLetters();
+				PrintWord();
+
+				string ch;
+				cout << ">"; cin >> ch;
+				if (guessedWord.find(ch) == string::npos)
+				{
+					guessedWord += ch;
+					CountGuess(ch);
+				}
+
+				if (CheckWin())
+				{
+					gameWon = true;
 					break;
+				}
+
+				if (_kbhit())
+				{
+					char ch = _getch();
+					if (ch == '0')
+						break;
+				}
+
+			} while (guessCount < 10 && !gameWon);
+
+			system("cls");
+			if (gameWon)
+			{
+				PrintMessage("++++++++++++++++++++++++++++++++++++", true, true);
+				PrintMessage(" YOU WIN! ", false, false);
+				PrintMessage("++++++++++++++++++++++++++++++++++++", false, true);
+				PrintMessage("Excellent Job!", false, false);
+				PrintMessage("Word: " + wordToGuess, false, true);
+			}
+			else
+			{
+				PrintMessage("------------------------------------", true, true);
+				PrintMessage(" GAME OVER ", false, false);
+				PrintMessage("------------------------------------", false, true);
+				PrintMessage("Better luck next time!", false, false);
+				PrintMessage("The word was: " + wordToGuess, false, true);
 			}
 
-		} while (guessCount < 10);
+			cout << "\nDo you want to play again? (y/n): ";
+			cin >> playAgain;
+		}
 
-		if (gameOver)
-			cout << "You Win" << endl;;
-		
-		cout << "WORD: " << wordToGuess << endl;
-		cout << "Game Over" << endl;;
+		system("cls");
+		cout << "Thanks for playing!" << endl;
 	}
 };
 
-int main()
-{
+int main(){
 	Hangman h;
 	h.Setup();
 	return 0;
